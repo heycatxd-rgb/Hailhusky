@@ -1,0 +1,121 @@
+-- AUTO HUSKY V2
+-- Hail Husky Detector
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "AutoHuskyV2"
+gui.ResetOnSpawn = false
+
+pcall(function()
+    gui.Parent = game:GetService("CoreGui")
+end)
+
+if not gui.Parent then
+    gui.Parent = player:WaitForChild("PlayerGui")
+end
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 200, 0, 55)
+button.Position = UDim2.new(0.5, -100, 0.75, 0)
+button.BackgroundColor3 = Color3.fromRGB(20, 35, 65)
+button.TextColor3 = Color3.new(1, 1, 1)
+button.TextSize = 16
+button.Font = Enum.Font.GothamBold
+button.Text = "🐶 AUTO HUSKY: OFF"
+button.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = button
+
+local searching = false
+local found = false
+
+local function normalize(name)
+    return string.lower(name):gsub("[%s_%-]", "")
+end
+
+local function isHusky(name)
+    local n = normalize(name)
+
+    local names = {
+        ["hailhusky"] = true,
+        ["husky"] = true,
+        ["hail"] = false,
+        ["hailhusky1"] = true,
+        ["hailhusky2"] = true
+    }
+
+    return names[n] == true
+        or string.find(n, "hailhusky", 1, true) ~= nil
+end
+
+local function findHusky()
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if isHusky(obj.Name) then
+            return obj
+        end
+    end
+
+    return nil
+end
+
+button.MouseButton1Click:Connect(function()
+
+    searching = not searching
+    found = false
+
+    if searching then
+
+        button.Text = "🔎 BUSCANDO HUSKY..."
+        button.BackgroundColor3 = Color3.fromRGB(25, 100, 65)
+
+        task.spawn(function()
+
+            while searching and not found do
+
+                local husky = findHusky()
+
+                if husky then
+
+                    found = true
+                    searching = false
+
+                    button.Text = "🐶 ¡HUSKY ENCONTRADO!"
+                    button.BackgroundColor3 =
+                        Color3.fromRGB(30, 150, 75)
+
+                    print("HAIL HUSKY ENCONTRADO")
+                    print("Nombre:", husky.Name)
+                    print("Ruta:", husky:GetFullName())
+
+                    local part = husky:IsA("BasePart")
+                        and husky
+                        or husky:FindFirstChildWhichIsA(
+                            "BasePart", true
+                        )
+
+                    if part then
+                        print("Posición:", part.Position)
+                    end
+
+                    break
+                end
+
+                task.wait(3)
+            end
+
+        end)
+
+    else
+
+        button.Text = "🐶 AUTO HUSKY: OFF"
+        button.BackgroundColor3 = Color3.fromRGB(20, 35, 65)
+
+    end
+
+end)
